@@ -44,8 +44,7 @@ class BaseFormat:
     errors: typing.Dict[str, str] = {}
 
     def validation_error(self, code: str) -> ValidationError:
-        text = self.errors[code].format(**self.__dict__)
-        return ValidationError(text=text, code=code)
+        pass
 
     def is_native_type(self, value: typing.Any) -> bool:
         raise NotImplementedError()  # pragma: no cover
@@ -64,26 +63,13 @@ class DateFormat(BaseFormat):
     }
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return isinstance(value, datetime.date)
+        pass
 
     def validate(self, value: typing.Any) -> datetime.date:
-        match = DATE_REGEX.match(value)
-        if not match:
-            raise self.validation_error("format")
-
-        kwargs = {k: int(v) for k, v in match.groupdict().items()}
-        try:
-            return datetime.date(**kwargs)
-        except ValueError:
-            raise self.validation_error("invalid")
+        pass
 
     def serialize(self, obj: typing.Optional[datetime.date]) -> typing.Optional[str]:
-        if obj is None:
-            return None
-
-        assert isinstance(obj, datetime.date)
-
-        return obj.isoformat()
+        pass
 
 
 class TimeFormat(BaseFormat):
@@ -93,30 +79,13 @@ class TimeFormat(BaseFormat):
     }
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return isinstance(value, datetime.time)
+        pass
 
     def validate(self, value: typing.Any) -> datetime.time:
-        match = TIME_REGEX.match(value)
-        if not match:
-            raise self.validation_error("format")
-
-        groups = match.groupdict()
-        if groups["microsecond"]:
-            groups["microsecond"] = groups["microsecond"].ljust(6, "0")
-
-        kwargs = {k: int(v) for k, v in groups.items() if v is not None}
-        try:
-            return datetime.time(tzinfo=None, **kwargs)
-        except ValueError:
-            raise self.validation_error("invalid")
+        pass
 
     def serialize(self, obj: typing.Optional[datetime.time]) -> typing.Optional[str]:
-        if obj is None:
-            return None
-
-        assert isinstance(obj, datetime.time)
-
-        return obj.isoformat()
+        pass
 
 
 class DateTimeFormat(BaseFormat):
@@ -126,92 +95,41 @@ class DateTimeFormat(BaseFormat):
     }
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return isinstance(value, datetime.datetime)
+        pass
 
     def validate(self, value: typing.Any) -> datetime.datetime:
-        match = DATETIME_REGEX.match(value)
-        if not match:
-            raise self.validation_error("format")
-
-        groups = match.groupdict()
-        if groups["microsecond"] is not None:
-            groups["microsecond"] = groups["microsecond"].ljust(6, "0")
-
-        tzinfo_str = groups.pop("tzinfo")
-        if tzinfo_str == "Z":
-            tzinfo = datetime.timezone.utc
-        elif tzinfo_str is not None:
-            offset_mins = int(tzinfo_str[-2:]) if len(tzinfo_str) > 3 else 0
-            offset_hours = int(tzinfo_str[1:3])
-            delta = datetime.timedelta(hours=offset_hours, minutes=offset_mins)
-            if tzinfo_str[0] == "-":
-                delta = -delta
-            tzinfo = datetime.timezone(delta)
-        else:
-            tzinfo = None
-
-        kwargs = {k: int(v) for k, v in groups.items() if v is not None}
-        try:
-            return datetime.datetime(**kwargs, tzinfo=tzinfo)  # type: ignore
-        except ValueError:
-            raise self.validation_error("invalid")
+        pass
 
     def serialize(
         self, obj: typing.Optional[datetime.datetime]
     ) -> typing.Optional[str]:
-        if obj is None:
-            return None
-
-        assert isinstance(obj, datetime.datetime)
-
-        value = obj.isoformat()
-
-        if value.endswith("+00:00"):
-            value = value[:-6] + "Z"
-
-        return value
+        pass
 
 
 class UUIDFormat(BaseFormat):
     errors = {"format": "Must be a valid UUID format."}
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return isinstance(value, uuid.UUID)
+        pass
 
     def validate(self, value: typing.Any) -> uuid.UUID:
-        match = UUID_REGEX.match(value)
-        if not match:
-            raise self.validation_error("format")
-
-        return uuid.UUID(value)
+        pass
 
     def serialize(self, obj: typing.Optional[uuid.UUID]) -> typing.Optional[str]:
-        if obj is None:
-            return None
-
-        assert isinstance(obj, uuid.UUID)
-
-        return str(obj)
+        pass
 
 
 class EmailFormat(BaseFormat):
     errors = {"format": "Must be a valid email format."}
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return False
+        pass
 
     def validate(self, value: str) -> str:
-        match = EMAIL_REGEX.match(value)
-        if not match:
-            raise self.validation_error("format")
-
-        return value
+        pass
 
     def serialize(self, obj: typing.Optional[str]) -> typing.Optional[str]:
-        if obj is None:
-            return None
-
-        return obj
+        pass
 
 
 class IPAddressFormat(BaseFormat):
@@ -221,47 +139,27 @@ class IPAddressFormat(BaseFormat):
     }
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return isinstance(value, (ipaddress.IPv4Address, ipaddress.IPv6Address))
+        pass
 
     def validate(
         self, value: typing.Any
     ) -> typing.Union[ipaddress.IPv4Address, ipaddress.IPv6Address]:
-        match_ipv4 = IPV4_REGEX.match(value)
-        match_ipv6 = IPV6_REGEX.match(value)
-        if not match_ipv4 and not match_ipv6:
-            raise self.validation_error("format")
-
-        try:
-            return ipaddress.ip_address(value)
-        except ValueError:
-            raise self.validation_error("invalid")
+        pass
 
     def serialize(
         self, obj: typing.Union[ipaddress.IPv4Address, ipaddress.IPv6Address, None]
     ) -> typing.Optional[str]:
-        if obj is None:
-            return None
-
-        assert isinstance(obj, (ipaddress.IPv4Address, ipaddress.IPv6Address))
-
-        return str(obj)
+        pass
 
 
 class URLFormat(BaseFormat):
     errors = {"invalid": "Must be a real URL."}
 
     def is_native_type(self, value: typing.Any) -> bool:
-        return False
+        pass
 
     def validate(self, value: typing.Any) -> str:
-        url = urlparse(value)
-        if not all([url.scheme, url.netloc]):
-            raise self.validation_error("invalid")
-
-        return str(value)
+        pass
 
     def serialize(self, obj: typing.Optional[str]) -> typing.Optional[str]:
-        if obj is None:
-            return None
-
-        return obj
+        pass

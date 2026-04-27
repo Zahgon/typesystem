@@ -13,8 +13,7 @@ class NeverMatch(Field):
     errors = {"never": "This never validates."}
 
     def __init__(self, **kwargs: typing.Any) -> None:
-        assert "allow_null" not in kwargs
-        super().__init__(**kwargs)
+        pass
 
     def validate(self, value: typing.Any) -> typing.Any:
         raise self.validation_error("never")
@@ -34,24 +33,10 @@ class OneOf(Field):
     }
 
     def __init__(self, one_of: typing.List[Field], **kwargs: typing.Any) -> None:
-        assert "allow_null" not in kwargs
-        super().__init__(**kwargs)
-        self.one_of = one_of
+        pass
 
     def validate(self, value: typing.Any) -> typing.Any:
-        candidate = None
-        match_count = 0
-        for child in self.one_of:
-            validated, error = child.validate_or_error(value)
-            if error is None:
-                match_count += 1
-                candidate = validated
-
-        if match_count == 1:
-            return candidate
-        elif match_count > 1:
-            raise self.validation_error("multiple_matches")
-        raise self.validation_error("no_match")
+        pass
 
 
 class AllOf(Field):
@@ -63,14 +48,10 @@ class AllOf(Field):
     """
 
     def __init__(self, all_of: typing.List[Field], **kwargs: typing.Any) -> None:
-        assert "allow_null" not in kwargs
-        super().__init__(**kwargs)
-        self.all_of = all_of
+        pass
 
     def validate(self, value: typing.Any) -> typing.Any:
-        for child in self.all_of:
-            child.validate(value)
-        return value
+        pass
 
 
 class Not(Field):
@@ -83,15 +64,10 @@ class Not(Field):
     errors = {"negated": "Must not match."}
 
     def __init__(self, negated: Field, **kwargs: typing.Any) -> None:
-        assert "allow_null" not in kwargs
-        super().__init__(**kwargs)
-        self.negated = negated
+        pass
 
     def validate(self, value: typing.Any) -> typing.Any:
-        _, error = self.negated.validate_or_error(value)
-        if error:
-            return value
-        raise self.validation_error("negated")
+        pass
 
 
 class IfThenElse(Field):
@@ -108,15 +84,7 @@ class IfThenElse(Field):
         else_clause: Field = None,
         **kwargs: typing.Any
     ) -> None:
-        assert "allow_null" not in kwargs
-        super().__init__(**kwargs)
-        self.if_clause = if_clause
-        self.then_clause = Any() if then_clause is None else then_clause
-        self.else_clause = Any() if else_clause is None else else_clause
+        pass
 
     def validate(self, value: typing.Any) -> typing.Any:
-        _, error = self.if_clause.validate_or_error(value)
-        if error is None:
-            return self.then_clause.validate(value)
-        else:
-            return self.else_clause.validate(value)
+        pass
